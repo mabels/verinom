@@ -40,3 +40,44 @@ changelog:
       - "^docs:"
       - "^test:"
       - "^chore:"
+
+dockers:
+  - image_templates:
+      - "ghcr.io/mabels/{{ .ProjectName }}:{{ .Version }}-amd64"
+    use: buildx
+    dockerfile: Dockerfile
+    goarch: amd64
+    build_flag_templates:
+      - "--platform=linux/amd64"
+      - "--label=org.opencontainers.image.title={{ .ProjectName }}"
+      - "--label=org.opencontainers.image.description=Standalone non-Kubernetes DNS + ACME DNS-01 certificate service"
+      - "--label=org.opencontainers.image.url=https://github.com/mabels/{{ .ProjectName }}"
+      - "--label=org.opencontainers.image.source=https://github.com/mabels/{{ .ProjectName }}"
+      - "--label=org.opencontainers.image.version={{ .Version }}"
+      - "--label=org.opencontainers.image.created={{ .CommitTimestamp }}"
+      - "--label=org.opencontainers.image.revision={{ .FullCommit }}"
+
+  - image_templates:
+      - "ghcr.io/mabels/{{ .ProjectName }}:{{ .Version }}-arm64v8"
+    use: buildx
+    dockerfile: Dockerfile
+    goarch: arm64
+    build_flag_templates:
+      - "--platform=linux/arm64/v8"
+      - "--label=org.opencontainers.image.title={{ .ProjectName }}"
+      - "--label=org.opencontainers.image.description=Standalone non-Kubernetes DNS + ACME DNS-01 certificate service"
+      - "--label=org.opencontainers.image.url=https://github.com/mabels/{{ .ProjectName }}"
+      - "--label=org.opencontainers.image.source=https://github.com/mabels/{{ .ProjectName }}"
+      - "--label=org.opencontainers.image.version={{ .Version }}"
+      - "--label=org.opencontainers.image.created={{ .CommitTimestamp }}"
+      - "--label=org.opencontainers.image.revision={{ .FullCommit }}"
+
+docker_manifests:
+  - name_template: "ghcr.io/mabels/{{ .ProjectName }}:{{ .Version }}"
+    image_templates:
+      - "ghcr.io/mabels/{{ .ProjectName }}:{{ .Version }}-amd64"
+      - "ghcr.io/mabels/{{ .ProjectName }}:{{ .Version }}-arm64v8"
+  - name_template: "ghcr.io/mabels/{{ .ProjectName }}:latest"
+    image_templates:
+      - "ghcr.io/mabels/{{ .ProjectName }}:{{ .Version }}-amd64"
+      - "ghcr.io/mabels/{{ .ProjectName }}:{{ .Version }}-arm64v8"
