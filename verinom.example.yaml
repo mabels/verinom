@@ -1,0 +1,33 @@
+owner_id: verinom-lab
+sync_interval: 5m
+storage_dir: ./data/certmagic
+export_dir: ./data/certs
+
+acme:
+  email: admin@example.com
+  ca: letsencrypt-staging # "letsencrypt", "letsencrypt-staging", or custom ACME URL
+  agreed: true
+
+providers:
+  cf:
+    type: cloudflare
+    api_token: ${CLOUDFLARE_API_TOKEN}
+
+zones:
+  - zone: example.com.
+    provider: cf
+    records:
+      - name: dns.internal
+        type: A
+        value: 10.10.0.53
+        ttl: 5m
+      - name: ingress.internal
+        type: A
+        value: 10.10.0.10
+        ttl: 5m
+
+certificates:
+  - provider: cf
+    domains:
+      - dns.internal.example.com
+      - ingress.internal.example.com

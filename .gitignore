@@ -1,0 +1,16 @@
+# Binaries
+/verinom
+/bin/
+
+# Local data / certs / real config
+/data/
+/certs/
+*.pem
+*.key
+verinom.real.yaml
+test.sh
+
+# OS / Editor
+.DS_Store
+.idea/
+.vscode/
