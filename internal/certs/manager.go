@@ -12,6 +12,7 @@ import (
 	"github.com/caddyserver/certmagic"
 	"github.com/mabels/verinom/internal/config"
 	"github.com/mabels/verinom/internal/dns"
+	pkcs12 "software.sslmate.com/src/go-pkcs12"
 )
 
 // Manager handles ACME DNS-01 certificate issuance, renewal, and PEM export.
@@ -116,11 +117,15 @@ func (m *Manager) exportDomain(ctx context.Context, magic *certmagic.Config, dom
 	}
 
 	var certPEM []byte
+	var parsedCerts []*x509.Certificate
 	for _, der := range cert.Certificate.Certificate {
 		certPEM = append(certPEM, pem.EncodeToMemory(&pem.Block{
 			Type:  "CERTIFICATE",
 			Bytes: der,
 		})...)
+		if c, err := x509.ParseCertificate(der); err == nil {
+			parsedCerts = append(parsedCerts, c)
+		}
 	}
 
 	keyDER, err := x509.MarshalPKCS8PrivateKey(cert.PrivateKey)
@@ -141,6 +146,15 @@ func (m *Manager) exportDomain(ctx context.Context, magic *certmagic.Config, dom
 	}
 	if err := writeAtomic(filepath.Join(dir, "privkey.pem"), keyPEM, 0o600); err != nil {
 		return err
+	}
+	if len(parsedCerts) > 0 {
+		pfxData, err := pkcs12.Modern.Encode(cert.PrivateKey, parsedCerts[0], parsedCerts[1:], "")
+		if err != nil {
+			return fmt.Errorf("encode pkcs12 for %q: %w", domain, err)
+		}
+		if err := writeAtomic(filepath.Join(dir, "cert.pfx"), pfxData, 0o600); err != nil {
+			return err
+		}
 	}
 
 	m.logger.Info("exported certificate", "domain", domain, "dir", dir)
